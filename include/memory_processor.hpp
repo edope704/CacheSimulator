@@ -1,5 +1,5 @@
-#ifndef MEMORY_PROCESSOR_H
-#define MEMORY_PROCESSOR_H
+#ifndef MEMORY_PROCESSOR_HPP
+#define MEMORY_PROCESSOR_HPP
 
 #include <iostream>
 
@@ -12,14 +12,14 @@ class MemoryProcessor {
     MemoryProcessor() { cache_.initialize( &main_memory_ ); }
 
     uint32_t read( uint32_t address ) {
-#ifdef log_on_
+#ifdef ENABLE_LOGGING
       std::printf( "Reading from main memory\nAddress: 0x%x\n\n", address );
 #endif
       return cache_.read( address );
     }
 
     void write( uint32_t address, uint32_t data ) {
-#ifdef log_on_
+#ifdef ENABLE_LOGGING
       std::printf( "Writing to main memory \nAddress: 0x%x\nData: 0x%x\n\n", address, data );
 #endif
       cache_.write( address, data );
@@ -27,7 +27,7 @@ class MemoryProcessor {
 
     void print_main_memory() { main_memory_.print_memory(); }
 
-#ifdef hitrate_on_
+#ifdef ENABLE_CACHE_STATS
     float get_total_hit_rate() { return cache_.get_total_hit_rate(); }
     float get_read_hitrate() { return cache_.get_read_hitrate(); }
     float get_write_hitrate() { return cache_.get_write_hitrate(); }
@@ -38,4 +38,4 @@ class MemoryProcessor {
     CacheType cache_;
 };
 
-#endif  // MEMORY_PROCESSOR_H
+#endif  // MEMORY_PROCESSOR_HPP

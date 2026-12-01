@@ -12,8 +12,8 @@ A C++20 memory hierarchy simulator modeling cache architectures, replacement pol
   - **Least Recently Used (`LeastRecentlyUsed`)**: State-tracked eviction using an `std::list::splice`-backed doubly linked list for O(1) recency updates.
   - **Random (`RandomReplacement`)**: Uniform pseudo-random line selection.
 - **Metrics & Logging**:
-  - Optional compile-time hit-rate tracking (`-Dhitrate_on_`) providing total, read, and write hit-rate statistics.
-  - Optional compile-time verbose logging (`-Dlog_on_`) for step-by-step cache inspection during reads and writes.
+  - Optional compile-time hit-rate tracking (`-DENABLE_CACHE_STATS`) providing total, read, and write hit-rate statistics.
+  - Optional compile-time verbose logging (`-DENABLE_LOGGING`) for step-by-step cache inspection during reads and writes.
 
 ## Default Specifications
 
@@ -43,7 +43,8 @@ include/
 ├── cache.hpp                  # Umbrella header
 └── memory_processor.hpp       # Memory controller wrapper
 src/
-└── demo.cpp                   # Demonstration and verification driver
+├── demo.cpp                   # Demonstration driver
+└── hitrate_test.cpp           # Hit-rate comparison benchmark across all cache models
 ```
 
 ## Build and Run
@@ -52,12 +53,14 @@ src/
 - CMake 3.14+
 - A C++20 compliant compiler (GCC 10+, Clang 12+)
 
-### Standard Build
+### Run the Demos and Benchmarks
 
 ```bash
-cmake -B build -S .
-cmake --build build
+# Run basic cache functionality demo
 ./build/demo
+
+# Run hit-rate comparison benchmark
+./build/hitrate_test
 ```
 
 ### Build with Options
@@ -66,12 +69,12 @@ Flags can be combined via `-DCMAKE_CXX_FLAGS`:
 
 ```bash
 # Enable verbose logging (step-by-step cache inspection)
-cmake -B build -S . -DCMAKE_CXX_FLAGS="-Dlog_on_"
+cmake -B build -S . -DCMAKE_CXX_FLAGS="-DENABLE_LOGGING"
 cmake --build build
 ./build/demo
 
 # Enable hit-rate tracking and verbose logging together
-cmake -B build -S . -DCMAKE_CXX_FLAGS="-Dhitrate_on_ -Dlog_on_"
+cmake -B build -S . -DCMAKE_CXX_FLAGS="-DENABLE_CACHE_STATS -DENABLE_LOGGING"
 cmake --build build
 ./build/demo
 ```

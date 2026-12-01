@@ -21,9 +21,9 @@ struct AddressParts {
 };
 
 struct CacheLine {
-    uint32_t tag_;
-    std::array<uint8_t, CACHE_LINE_SIZE> data_;
-    bool valid_;
+    uint32_t tag_{ 0 };
+    std::array<uint8_t, CACHE_LINE_SIZE> data_{};
+    bool valid_{ false };
 };
 
 class Cache {
@@ -35,7 +35,7 @@ class Cache {
     virtual void write( uint32_t address, uint32_t data ) = 0;
 
   protected:
-    MainMemory* main_mem_;
+    MainMemory* main_mem_{ nullptr };
 };
 
 #endif  // CACHE_BASE_HPP

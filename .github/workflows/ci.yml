@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master, dev]
+  pull_request:
+    branches: [main, master, dev]
+
+jobs:
+  build-and-test:
+    name: ${{ matrix.compiler }} (${{ matrix.build_type }}, stats=${{ matrix.stats }}, log=${{ matrix.logging }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - compiler: g++
+            cc: gcc
+            cxx: g++
+            build_type: Release
+            stats: "OFF"
+            logging: "OFF"
+          - compiler: g++
+            cc: gcc
+            cxx: g++
+            build_type: Debug
+            stats: "ON"
+            logging: "ON"
+          - compiler: clang++
+            cc: clang
+            cxx: clang++
+            build_type: Release
+            stats: "OFF"
+            logging: "OFF"
+          - compiler: clang++
+            cc: clang
+            cxx: clang++
+            build_type: Debug
+            stats: "ON"
+            logging: "ON"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake
+        env:
+          CC: ${{ matrix.cc }}
+          CXX: ${{ matrix.cxx }}
+        run: >
+          cmake -B build -S .
+          -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+          -DENABLE_CACHE_STATS=${{ matrix.stats }}
+          -DENABLE_LOGGING=${{ matrix.logging }}
+
+      - name: Build
+        run: cmake --build build -j
+
+      - name: Run CTest suite
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Run demo and benchmark smoke checks
+        run: |
+          ./build/demo > /dev/null
+          ./build/hitrate_test > /dev/null
+
+  sanitizers:
+    name: ASan + UBSan (g++)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake with Sanitizers
+        run: >
+          cmake -B build -S .
+          -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer"
+
+      - name: Build
+        run: cmake --build build -j
+
+      - name: Run CTest suite
+        run: ctest --test-dir build --output-on-failure

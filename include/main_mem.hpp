@@ -4,8 +4,8 @@
  * Simulate main memory
  */
 
-#ifndef MAIN_MEM_H
-#define MAIN_MEM_H
+#ifndef MAIN_MEM_HPP
+#define MAIN_MEM_HPP
 
 #include <array>
 #include <cstdint>
@@ -53,4 +53,4 @@ class MainMemory {
     std::unique_ptr<std::array<uint8_t, MAIN_MEM_SIZE>> memory_;
 };
 
-#endif
+#endif  // MAIN_MEM_HPP
