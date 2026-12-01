@@ -53,7 +53,7 @@ src/
 - CMake 3.14+
 - A C++20 compliant compiler (GCC 10+, Clang 12+)
   
-## Build without Options
+### Build without Options
 
 ```bash
 cmake -B build -S .
