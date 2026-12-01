@@ -52,15 +52,12 @@ src/
 ### Requirements
 - CMake 3.14+
 - A C++20 compliant compiler (GCC 10+, Clang 12+)
-
-### Run the Demos and Benchmarks
+  
+## Build without Options
 
 ```bash
-# Run basic cache functionality demo
-./build/demo
-
-# Run hit-rate comparison benchmark
-./build/hitrate_test
+cmake -B build -S .
+cmake --build build
 ```
 
 ### Build with Options
@@ -78,6 +75,17 @@ cmake -B build -S . -DCMAKE_CXX_FLAGS="-DENABLE_CACHE_STATS -DENABLE_LOGGING"
 cmake --build build
 ./build/demo
 ```
+
+### Run the Demos and Benchmarks
+
+```bash
+# Run basic cache functionality demo
+./build/demo
+
+# Run hit-rate comparison benchmark
+./build/hitrate_test
+```
+
 
 ## Example Usage
 
