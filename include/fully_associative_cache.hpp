@@ -27,7 +27,7 @@ class FullyAssociativeCache : public Cache {
     ReplacementPolicy replacement_;
     std::array<CacheLine, N_CACHE_LINES> cache_;
 
-#ifdef hitrate_on_
+#ifdef ENABLE_CACHE_STATS
   public:
     float get_total_hit_rate() {
       auto hits = read_hits_ + write_hits_;
@@ -49,10 +49,6 @@ class FullyAssociativeCache : public Cache {
     size_t write_hits_{ 0 }, write_misses_{ 0 };
 #endif
 };
-
-// ----------------------------------------------------------------------------
-// Template Implementations
-// ----------------------------------------------------------------------------
 
 template <class ReplacementPolicy>
 FullyAssociativeCache<ReplacementPolicy>::FullyAssociativeCache() {
@@ -109,18 +105,18 @@ uint32_t FullyAssociativeCache<ReplacementPolicy>::read( uint32_t address ) {
   uint32_t data;
 
   if ( target_line ) {  // Cache hit
-#ifdef log_on_
+#ifdef ENABLE_LOGGING
     std::printf( "Cache hit, retrieving data from cache...\n" );
 #endif
-#ifdef hitrate_on_
+#ifdef ENABLE_CACHE_STATS
     read_hits_++;
 #endif
     data = *reinterpret_cast<uint32_t*>( &target_line->data_.at( address_parts.offset_ ) );
   } else {  // Cache miss
-#ifdef log_on_
+#ifdef ENABLE_LOGGING
     std::printf( "Cache miss. Retrieving data from main memory...\n" );
 #endif
-#ifdef hitrate_on_
+#ifdef ENABLE_CACHE_STATS
     read_misses_++;
 #endif
     uint32_t target_line_start = address & ~( CACHE_LINE_SIZE - 1 );
@@ -130,7 +126,7 @@ uint32_t FullyAssociativeCache<ReplacementPolicy>::read( uint32_t address ) {
     data = *reinterpret_cast<uint32_t*>( &new_line->data_.at( address_parts.offset_ ) );
   }
 
-#ifdef log_on_
+#ifdef ENABLE_LOGGING
   std::printf( "Cache reading result:\nAddress: 0x%x\nData: 0x%x\n\n", address, data );
 #endif
   return data;
@@ -143,12 +139,12 @@ void FullyAssociativeCache<ReplacementPolicy>::write( uint32_t address, uint32_t
   CacheLine* target_line = find( address_parts.tag_ );
 
   if ( target_line ) {  // cache hit
-#ifdef hitrate_on_
+#ifdef ENABLE_CACHE_STATS
     write_hits_++;
 #endif
     *reinterpret_cast<uint32_t*>( &target_line->data_.at( address_parts.offset_ ) ) = data;
   }
-#ifdef hitrate_on_
+#ifdef ENABLE_CACHE_STATS
   else {
     write_misses_++;
   }
@@ -158,4 +154,3 @@ void FullyAssociativeCache<ReplacementPolicy>::write( uint32_t address, uint32_t
 }
 
 #endif  // FULLY_ASSOCIATIVE_CACHE_HPP
-

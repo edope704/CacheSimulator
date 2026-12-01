@@ -1,5 +1,5 @@
-#ifndef REPLACEMENT_H
-#define REPLACEMENT_H
+#ifndef REPLACEMENT_HPP
+#define REPLACEMENT_HPP
 
 #include <cstdint>
 #include <cstdlib>
@@ -64,4 +64,4 @@ class LeastRecentlyUsed : public ReplacementAlgorithm {
     std::vector<std::list<uint16_t>::iterator> node_map_;
 };
 
-#endif  // REPLACEMENT_H
+#endif  // REPLACEMENT_HPP

@@ -24,7 +24,7 @@ class DirectlyMappedCache : public Cache {
 
     std::array<CacheLine, N_CACHE_LINES> cache_;
 
-#ifdef hitrate_on_
+#ifdef ENABLE_CACHE_STATS
   public:
     float get_total_hit_rate() {
       auto hits = read_hits_ + write_hits_;
@@ -68,19 +68,19 @@ inline uint32_t DirectlyMappedCache::read( uint32_t address ) {
   uint32_t data;
 
   if ( target_line ) {  // Cache hit
-#ifdef log_on_
+#ifdef ENABLE_LOGGING
     std::printf( "Cache hit. Retrieving data from Cache...\n" );
 #endif
-#ifdef hitrate_on_
+#ifdef ENABLE_CACHE_STATS
     read_hits_++;
 #endif
     data = *reinterpret_cast<uint32_t*>( &target_line->data_.at( address_parts.offset_ ) );
   } else {  // Cache miss
 
-#ifdef log_on_
+#ifdef ENABLE_LOGGING
     std::printf( "Cache miss, retrieving data from main memory...\n" );
 #endif
-#ifdef hitrate_on_
+#ifdef ENABLE_CACHE_STATS
     read_misses_++;
 #endif
     uint32_t target_line_start = address & ~( CACHE_LINE_SIZE - 1 );
@@ -90,7 +90,7 @@ inline uint32_t DirectlyMappedCache::read( uint32_t address ) {
     data = *reinterpret_cast<uint32_t*>( &new_line->data_.at( address_parts.offset_ ) );
   }
 
-#ifdef log_on_
+#ifdef ENABLE_LOGGING
   std::printf( "Cache reading result:\nAddress: 0x%x\nData: 0x%x\n\n", address, data );
 #endif
   return data;
@@ -102,12 +102,12 @@ inline void DirectlyMappedCache::write( uint32_t address, uint32_t data ) {
   CacheLine* target_line = find( address_parts.tag_, address_parts.index_ );
 
   if ( target_line ) {  // Cache hit
-#ifdef hitrate_on_
+#ifdef ENABLE_CACHE_STATS
     write_hits_++;
 #endif
     *reinterpret_cast<uint32_t*>( &target_line->data_.at( address_parts.offset_ ) ) = data;
   }
-#ifdef hitrate_on_
+#ifdef ENABLE_CACHE_STATS
   else {
     write_misses_++;
   }

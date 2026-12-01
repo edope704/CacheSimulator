@@ -34,7 +34,7 @@ class SetAssociativeCache : public Cache {
 
     std::array<CacheSet, SET_ASSOCIATIVE_CACHE_N_SETS> sets_;
 
-#ifdef hitrate_on_
+#ifdef ENABLE_CACHE_STATS
   public:
     float get_total_hit_rate() {
       auto hits = read_hits_ + write_hits_;
@@ -56,10 +56,6 @@ class SetAssociativeCache : public Cache {
     size_t write_hits_{ 0 }, write_misses_{ 0 };
 #endif
 };
-
-// ----------------------------------------------------------------------------
-// Template Implementations
-// ----------------------------------------------------------------------------
 
 template <class ReplacementPolicy>
 SetAssociativeCache<ReplacementPolicy>::CacheSet::CacheSet() {
@@ -119,18 +115,18 @@ uint32_t SetAssociativeCache<ReplacementPolicy>::read( uint32_t address ) {
   uint32_t data;
 
   if ( target_line ) {  // cache hit
-#ifdef log_on_
+#ifdef ENABLE_LOGGING
     std::printf( "Cache hit. Retrieving data from Cache...\n" );
 #endif
-#ifdef hitrate_on_
+#ifdef ENABLE_CACHE_STATS
     read_hits_++;
 #endif
     data = *reinterpret_cast<uint32_t*>( &target_line->data_[ address_parts.offset_ ] );
   } else {  // cache miss
-#ifdef log_on_
+#ifdef ENABLE_LOGGING
     std::printf( "Cache miss, retrieving data from main memory...\n" );
 #endif
-#ifdef hitrate_on_
+#ifdef ENABLE_CACHE_STATS
     read_misses_++;
 #endif
     uint32_t target_line_start = address & ~( CACHE_LINE_SIZE - 1 );
@@ -141,7 +137,7 @@ uint32_t SetAssociativeCache<ReplacementPolicy>::read( uint32_t address ) {
     data = *reinterpret_cast<uint32_t*>( &new_line->data_[ address_parts.offset_ ] );
   }
 
-#ifdef log_on_
+#ifdef ENABLE_LOGGING
   std::printf( "Cache reading result:\nAddress: 0x%x\nData: 0x%x\n\n", address, data );
 #endif
   return data;
@@ -155,12 +151,12 @@ void SetAssociativeCache<ReplacementPolicy>::write( uint32_t address, uint32_t d
   CacheLine* target_line = target_set.find( address_parts.tag_ );
 
   if ( target_line ) {  // cache hit
-#ifdef hitrate_on_
+#ifdef ENABLE_CACHE_STATS
     write_hits_++;
 #endif
     *reinterpret_cast<uint32_t*>( &target_line->data_.at( address_parts.offset_ ) ) = data;
   }
-#ifdef hitrate_on_
+#ifdef ENABLE_CACHE_STATS
   else {
     write_misses_++;
   }
@@ -170,4 +166,3 @@ void SetAssociativeCache<ReplacementPolicy>::write( uint32_t address, uint32_t d
 }
 
 #endif  // SET_ASSOCIATIVE_CACHE_HPP
-
