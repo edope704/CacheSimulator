@@ -5,15 +5,15 @@ A C++20 memory hierarchy simulator modeling cache architectures, replacement pol
 ## Architectures & Features
 
 - **Cache Types**:
-  - **Direct-Mapped Cache (`DirectlyMappedCache`)**: Maps each address to a single predetermined cache line by index.
-  - **Set-Associative Cache (`SetAssociativeCache`)**: Configurable N-way set-associative organization (default: 4 ways, 64 sets).
-  - **Fully-Associative Cache (`FullyAssociativeCache`)**: Single set spanning all cache lines (default: 512 lines).
+  - **Direct-Mapped Cache (`DirectlyMappedCache`)**
+  - **Set-Associative Cache (`SetAssociativeCache`)**
+  - **Fully-Associative Cache (`FullyAssociativeCache`)**
 - **Replacement Policies**:
   - **Least Recently Used (`LeastRecentlyUsed`)**: State-tracked eviction using an `std::list::splice`-backed doubly linked list for O(1) recency updates.
   - **Random (`RandomReplacement`)**: Uniform pseudo-random line selection.
 - **Metrics & Logging**:
   - Optional compile-time hit-rate tracking (`-DENABLE_CACHE_STATS`) providing total, read, and write hit-rate statistics.
-  - Optional compile-time verbose logging (`-DENABLE_LOGGING`) for step-by-step cache inspection during reads and writes.
+  - Optional compile-time verbose logging (`-DENABLE_LOGGING`) for inspection during reads and writes.
 
 ## Default Specifications
 
@@ -32,19 +32,11 @@ Configurations are defined in [`include/common.hpp`](include/common.hpp):
 ## Project Structure
 
 ```text
-include/
-├── common.hpp                 # System constants and bit configurations
-├── main_mem.hpp               # Simulated 4 MB physical memory
-├── replacement.hpp            # Replacement algorithms (LRU, Random)
-├── cache_base.hpp             # Common CacheLine, AddressParts, and Cache base class
-├── directly_mapped_cache.hpp  # Direct-mapped cache implementation
-├── fully_associative_cache.hpp# Fully-associative cache implementation
-├── set_associative_cache.hpp  # Set-associative cache implementation
-├── cache.hpp                  # Umbrella header
-└── memory_processor.hpp       # Memory controller wrapper
-src/
-├── demo.cpp                   # Demonstration driver
-└── hitrate_test.cpp           # Hit-rate comparison benchmark across all cache models
+include/                       # Application headers
+src/                           # Application source code
+tests/
+├── system/                    # System test
+└── unit/                      # Unit tests
 ```
 
 ## Build and Run
